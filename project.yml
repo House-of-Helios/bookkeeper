@@ -1,0 +1,64 @@
+name: Bookkeeper
+options:
+  bundleIdPrefix: com.houseofhelios
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  BookkeeperCore:
+    path: BookkeeperCore
+targets:
+  Bookkeeper:
+    type: application
+    platform: macOS
+    sources:
+      - path: Bookkeeper
+        excludes:
+          - Resources/Fonts/**
+          - Resources/Icons/**
+      - path: Bookkeeper/Resources/Fonts
+        type: folder
+      - path: Bookkeeper/Resources/Icons
+        type: folder
+    dependencies:
+      - package: BookkeeperCore
+    postBuildScripts:
+      - name: Bundle Arti
+        basedOnDependencyAnalysis: false
+        script: |
+          SRC="$SRCROOT/vendor/arti"
+          DEST="$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/arti"
+          if [ -x "$SRC" ]; then
+            cp "$SRC" "$DEST" && chmod 755 "$DEST"
+            codesign --force --sign - --options runtime "$DEST"
+          elif [ "$CONFIGURATION" = "Release" ]; then
+            echo "error: vendor/arti missing — put Arti 2.6.0 there"; exit 1
+          else
+            echo "warning: vendor/arti missing — this Debug build has no Tor"
+          fi
+      - name: Bundle house-report
+        basedOnDependencyAnalysis: false
+        script: |
+          SRC="$SRCROOT/vendor/house-report"
+          DEST="$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/house-report"
+          if [ -x "$SRC" ]; then
+            cp "$SRC" "$DEST" && chmod 755 "$DEST"
+            codesign --force --sign - --options runtime "$DEST"
+          else
+            echo "warning: vendor/house-report missing — Send will stay dimmed"
+          fi
+    info:
+      path: Bookkeeper/Info.plist
+      properties:
+        CFBundleShortVersionString: "0.1.1"
+        CFBundleVersion: "63"
+        CFBundleDisplayName: Bookkeeper
+        LSMinimumSystemVersion: "14.0"
+        NSHumanReadableCopyright: "House of Helios"
+        ATSApplicationFontsPath: Fonts
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.houseofhelios.bookkeeper
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SWIFT_VERSION: "5.9"
