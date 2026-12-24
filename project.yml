@@ -49,8 +49,8 @@ targets:
     info:
       path: Bookkeeper/Info.plist
       properties:
-        CFBundleShortVersionString: "0.1.1"
-        CFBundleVersion: "63"
+        CFBundleShortVersionString: "0.1.2"
+        CFBundleVersion: "64"
         CFBundleDisplayName: Bookkeeper
         LSMinimumSystemVersion: "14.0"
         NSHumanReadableCopyright: "House of Helios"
